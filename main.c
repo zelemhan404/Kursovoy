@@ -1,123 +1,69 @@
 #define _CRT_SECURE_NO_WARNINGS
-
 #include <stdio.h>
+#include <stdlib.h>
 #include <locale.h>
-#include <math.h>
-
-#define THRESHOLD_LOW     2.2
-#define THRESHOLD_HIGH    4.2
-#define COEF_A            5.0
-#define SHIFT_B           3.2
-#define SCALE_C           2.0
-#define OFFSET_D          50.0
-#define SCALE_E           4.0
-#define OFFSET_F          60.0
-
-#define X_MIN             1.2
-#define X_MAX_LOG         2.2
-#define X_VALID_LOW       1.0
-#define X_VALID_HIGH      6.0
-
-#define STATE_LOW         0
-#define STATE_NORMAL      1
-#define STATE_HIGH        2
-
-#define Q_LIMIT           50.0
-
-
-int    read_x(double *x);          
-double calc_q(double x);
-int    get_state(double q);
-void   print_result(double x, double q, int state);
+#include <string.h>
+#include "calculations.h"
+#include "file_processing.h"
 
 int main(void)
 {
-    double x;
-    double q;
-    int    state;
+    char    choice[32];
+    char    filename[256];
+    double  x, q, q_low, q_high;
+    long    w;
+    State   s;
 
-    setlocale(LC_ALL, "Russian");
+    setlocale(LC_ALL, "");
 
-    printf("Программа расчёта показателя Q по давлению в реакторе.\n");
-    printf("Давление задаётся в барах, допустимый диапазон: %.1f - %.1f бар.\n",
-           X_VALID_LOW, X_VALID_HIGH);
+    for (;;) {
+        puts("\n=== Система мониторинга давления в реакторе ===");
+        puts("1 - одиночный расчёт Q и контроль состояния");
+        puts("2 - потоковая обработка файла + статистика интервала");
+        puts("0 - выход");
+        printf("Выберите режим: ");
 
-    if (read_x(&x) != 0) {          /* вся работа с пользователем — здесь */
-        printf("Расчёт невозможен: введите число из диапазона %.1f - %.1f бар.\n",
-               X_MIN, X_VALID_HIGH);
-        printf("Нажмите Enter для выхода...");
-        getchar();
-        getchar();
-        return 1;
+        if (!fgets(choice, sizeof choice, stdin)) break;
+
+        if (choice[0] == '0') break;
+
+        if (choice[0] == '1') {
+            if (read_x(&x) == 0 && compute_q(x, &q) == 0) {
+                s = control(q);
+                print_measurement(x, q, s);
+            }
+        }
+        else if (choice[0] == '2') {
+            printf("Имя файла (например %s): ", DEFAULT_FILE);
+            if (!fgets(filename, sizeof filename, stdin)) continue;
+            filename[strcspn(filename, "\r\n")] = 0;
+            if (filename[0] == '\0') {
+                puts("Имя файла пустое.");
+                continue;
+            }
+
+            if (!read_number("Нижняя граница интервала Q: ", &q_low) ||
+                !read_number("Верхняя граница интервала Q: ", &q_high) ||
+                q_high < q_low) {
+                puts("Интервал некорректен: требуется lower <= upper.");
+                continue;
+            }
+
+            printf("Размер FIFO-окна (0 - отключить, 1..%d): ", MAX_WINDOW);
+            if (!fgets(choice, sizeof choice, stdin)) continue;
+            w = strtol(choice, NULL, 10);
+            if (w < 0 || w > MAX_WINDOW) {
+                puts("Недопустимый размер FIFO.");
+                continue;
+            }
+
+            process_stream(filename, q_low, q_high, (size_t)w);
+        }
+        else {
+            puts("Неизвестный режим. Выберите 0, 1 или 2.");
+        }
     }
 
-    q     = calc_q(x);
-    state = get_state(q);
-    print_result(x, q, state);
-
+    puts("Работа завершена.");
     return 0;
-}
-
-
-int read_x(double *x)
-{
-    printf("Введите x (бар): ");
-
-    if (scanf("%lf", x) != 1) {
-        printf("Ошибка: ожидалось число.\n");
-        return -1;
-    }
-
-    /* корректный диапазон для логарифма: x >= 1.2 */
-    if (*x < X_MIN) {
-        printf("Ошибка: x = %.2f меньше %.1f — подкоренное выражение "
-               "и аргумент логарифма должны быть неотрицательны, "
-               "Q не определён.\n", *x, X_MIN);
-        return -1;
-    }
-
-    if (*x < X_VALID_LOW || *x > X_VALID_HIGH) {
-        printf("Предупреждение: x = %.2f вне диапазона %.1f - %.1f бар.\n",
-               *x, X_VALID_LOW, X_VALID_HIGH);
-    }
-
-    return 0;
-}
-
-double calc_q(double x)
-{
-    if (x < THRESHOLD_LOW) {
-        return COEF_A * sqrt(x - X_MIN) + 5.0;
-    } else if (x <= THRESHOLD_HIGH) {
-        return SCALE_C * (x - SHIFT_B) + OFFSET_D;
-    } else {
-        return SCALE_E * log(x - X_MAX_LOG) + OFFSET_F;
-    }
-}
-
-int get_state(double q)
-{
-    if (q < Q_LIMIT) {
-        return STATE_LOW;
-    } else if (q <= Q_LIMIT + 20.0) {
-        return STATE_NORMAL;
-    } else {
-        return STATE_HIGH;
-    }
-}
-
-void print_result(double x, double q, int state)
-{
-    const char *name;
-
-    switch (state) {
-    case STATE_LOW:    name = "низкий";   break;
-    case STATE_NORMAL: name = "норма";    break;
-    case STATE_HIGH:   name = "высокий";  break;
-    default:           name = "неизвестно"; break;
-    }
-
-    printf("\nX = %.2f бар\n", x);
-    printf("Q = %.4f\n", q);
-    printf("Состояние процесса: %s\n", name);
 }
