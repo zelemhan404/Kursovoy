@@ -65,7 +65,7 @@ $$Q(x) = \begin{cases}
 
 ## Блок-схемы
 ### Главное меню
-![Главное меню](docs/scheme_main.png)
+![Главное меню](https://github.com/zelemhan404/Kursovoy/blob/main/кп-Овчинников/scheme_main.png)
 
 ### Расчёт Q(X)
 ![Расчёт Q](docs/scheme_q.png)
