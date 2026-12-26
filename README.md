@@ -71,10 +71,10 @@ $$Q(x) = \begin{cases}
 ![Расчёт Q](https://github.com/zelemhan404/Kursovoy/blob/main/кп-Овчинников/scheme_q.png)
 
 ### Контроль состояния
-![Контроль состояния](docs/scheme_control.png)
+![Контроль состояния]
 
 ### Потоковая обработка
-![Потоковая обработка](docs/scheme_stream.png)
+![Потоковая обработка](https://github.com/zelemhan404/Kursovoy/blob/main/кп-Овчинников/scheme_stream.png)
 
 ## Скриншот работы программы
 Обработка `data.txt`, интервал [45, 55], окно 3 (сборка gcc, часть строк пропущена).
