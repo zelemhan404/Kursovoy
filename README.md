@@ -71,7 +71,7 @@ $$Q(x) = \begin{cases}
 ![Расчёт Q](https://github.com/zelemhan404/Kursovoy/blob/main/кп-Овчинников/scheme_q.png)
 
 ### Контроль состояния
-![Контроль состояния]
+![Контроль состояния](https://github.com/zelemhan404/Kursovoy/blob/main/кп-Овчинников/scheme_control.png)
 
 ### Потоковая обработка
 ![Потоковая обработка](https://github.com/zelemhan404/Kursovoy/blob/main/кп-Овчинников/scheme_stream.png)
