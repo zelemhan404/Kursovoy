@@ -68,7 +68,7 @@ $$Q(x) = \begin{cases}
 ![Главное меню](https://github.com/zelemhan404/Kursovoy/blob/main/кп-Овчинников/scheme_main.png)
 
 ### Расчёт Q(X)
-![Расчёт Q](docs/scheme_q.png)
+![Расчёт Q](https://github.com/zelemhan404/Kursovoy/blob/main/кп-Овчинников/scheme_q.png)
 
 ### Контроль состояния
 ![Контроль состояния](docs/scheme_control.png)
